@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Vendor Master Control' if is_vendor_owner else 'Support Team Desk' }} - Cali Star ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #F1F5F9; }
+
+        /* Dark Mode Overrides */
+        body.dark-mode { background-color: #0B1120 !important; color: #E2E8F0 !important; }
+        body.dark-mode .bg-white { background-color: #0F172A !important; border-color: #334155 !important; color: #F1F5F9 !important; }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100 { background-color: #1E293B !important; color: #E2E8F0 !important; }
+        body.dark-mode .text-slate-900,
+        body.dark-mode .text-slate-800 { color: #F8FAFC !important; }
+        body.dark-mode .text-slate-700,
+        body.dark-mode .text-slate-600 { color: #CBD5E1 !important; }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 { color: #94A3B8 !important; }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-300 { border-color: #334155 !important; }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background-color: #1E293B !important;
+            border-color: #475569 !important;
+            color: #F8FAFC !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- TOP VENDOR / SUPPORT NAVBAR -->
+    <header class="bg-gradient-to-r from-[#07193B] via-[#0B2559] to-[#0E3175] text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl {{ 'bg-emerald-500' if is_vendor_owner else 'bg-blue-500' }} flex items-center justify-center font-bold shadow">
+                <i data-lucide="{{ 'shield-check' if is_vendor_owner else 'headphones' }}" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <div class="font-bold text-base">
+                    Cali Star ERP —
+                    <span class="text-emerald-400">{{ 'Vendor Master Admin' if is_vendor_owner else 'Dedicated Support Team Desk' }}</span>
+                </div>
+                <div class="text-[11px] text-slate-300">
+                    {{ 'Subscriptions, Auto-Warnings, License Locks, Deleted Accounts & Support Control' if is_vendor_owner else 'Client Helpdesk, Isolated Ticket Replies & PC/Mobile App Sync' }}
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs">
+            <button type="button" onclick="toggleTheme()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1.5 rounded-full font-semibold text-white transition">
+                <span id="themeIcon">🌙</span>
+                <span id="themeLabel">Dark</span>
+            </button>
+            <span class="hidden sm:inline-block bg-white/10 border border-white/15 px-3 py-1.5 rounded-full">
+                {{ vendor_user.full_name }} (<strong>{{ vendor_user.email }}</strong>)
+            </span>
+            <a href="/logout" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-3.5 py-1.5 rounded-lg transition">Logout</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        {% if msg %}
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg text-sm font-medium">
+            ✅ {{ msg }}
+        </div>
+        {% endif %}
+
+        <!-- SUMMARY KPI CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Clients</div>
+                <div class="text-2xl font-bold text-slate-900 mt-1">{{ summary.total_clients }}</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border-l-4 border-emerald-500 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Active</div>
+                <div class="text-2xl font-bold text-emerald-600 mt-1">{{ summary.active_clients }}</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border-l-4 border-amber-500 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Expiring Soon</div>
+                <div class="text-2xl font-bold text-amber-600 mt-1">{{ summary.warning_clients }}</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border-l-4 border-rose-500 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Locked / Expired</div>
+                <div class="text-2xl font-bold text-rose-600 mt-1">{{ summary.locked_clients }}</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border-l-4 border-slate-600 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Deleted (Archived)</div>
+                <div class="text-2xl font-bold text-slate-700 mt-1">{{ summary.deleted_clients or 0 }}</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border-l-4 border-blue-600 shadow-sm">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Open Tickets</div>
+                <div class="text-2xl font-bold text-blue-700 mt-1">{{ summary.open_tickets }}</div>
+            </div>
+        </div>
+
+        <!-- ==================== 1. ISOLATED MULTI-CLIENT SUPPORT TEAM DESK ==================== -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-50 to-emerald-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-base text-slate-900">🎧 Support Team Desk — Isolated Multi-Client Tickets</h2>
+                    <p class="text-xs text-slate-600">Each ticket is tagged with unique Ticket ID, Company Name, Contact Phone & Category so multiple clients never mix up</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <a href="/vendor" class="px-3 py-1 rounded-full font-bold {{ 'bg-blue-700 text-white' if not tenant_filter and not status_filter else 'bg-white border border-slate-300 text-slate-700' }}">All Tickets</a>
+                    <a href="/vendor?status_filter=Open" class="px-3 py-1 rounded-full font-bold {{ 'bg-amber-600 text-white' if status_filter == 'Open' else 'bg-white border border-slate-300 text-amber-800' }}">Open ({{ summary.open_tickets }})</a>
+                    <a href="/vendor?status_filter=Resolved" class="px-3 py-1 rounded-full font-bold {{ 'bg-emerald-600 text-white' if status_filter == 'Resolved' else 'bg-white border border-slate-300 text-emerald-700' }}">Resolved</a>
+                </div>
+            </div>
+
+            {% if client_ticket_counts and client_ticket_counts|length > 0 %}
+            <div class="px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-slate-500 uppercase text-[10px]">Filter by Client Company:</span>
+                {% for cc in client_ticket_counts %}
+                <a href="/vendor?tenant_filter={{ cc.tenant_id }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition {{ 'bg-blue-700 text-white border-blue-700 font-bold' if tenant_filter == cc.tenant_id else 'bg-white text-slate-700 border-slate-300 hover:border-blue-500' }}">
+                    <span>{{ cc.company_name }}</span>
+                    {% if cc.open_cnt > 0 %}
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">{{ cc.open_cnt }} open</span>
+                    {% else %}
+                    <span class="text-[10px] opacity-75">({{ cc.total_cnt }})</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="divide-y divide-slate-200">
+                {% for tk in tickets %}
+                <div class="p-5 hover:bg-slate-50/70 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-xs font-bold bg-blue-900 text-white px-2.5 py-0.5 rounded">{{ tk.ticket_code or ('TKT-' ~ tk.id) }}</span>
+                            <span class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded">{{ tk.category or 'General' }}</span>
+                            <span class="font-bold text-sm text-slate-900">{{ tk.subject }}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-slate-400">{{ tk.created_at }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full font-bold {{ 'bg-amber-100 text-amber-800' if tk.status == 'Open' else 'bg-emerald-100 text-emerald-700' }}">
+                                {{ tk.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100">
+                        <span>🏢 <strong>Company:</strong> {{ tk.company_name }} (ID #{{ tk.tenant_id }})</span>
+                        <span>👤 <strong>User:</strong> {{ tk.client_name or tk.user_email }} ({{ tk.user_email }})</span>
+                        {% if tk.client_phone %}
+                        <span>📞 <strong>Phone:</strong> {{ tk.client_phone }}</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200">{{ tk.message }}</p>
+
+                    {% if tk.reply %}
+                    <div class="text-xs bg-emerald-50 border-l-4 border-emerald-600 p-3 rounded text-emerald-950">
+                        <strong>Support Reply ({{ tk.replied_at }}):</strong> {{ tk.reply }}
+                    </div>
+                    {% endif %}
+
+                    <form action="/vendor/support/reply" method="post" class="flex flex-wrap gap-2 pt-1">
+                        <input type="hidden" name="ticket_id" value="{{ tk.id }}">
+                        <input type="text" name="reply" required value="{{ tk.reply or '' }}" placeholder="Write private reply for {{ tk.company_name }} ({{ tk.ticket_code }})..." class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow">
+                            {{ 'Update Reply' if tk.reply else 'Send Reply' }}
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="p-8 text-center text-sm text-slate-400">No support tickets matching this filter.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ==================== 2. CLIENT SUBSCRIPTION, DELETED ACCOUNTS & MANUAL PERMANENT DELETE (VENDOR OWNER) ==================== -->
+        {% if is_vendor_owner %}
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-bold text-base text-slate-900">Client Companies, Subscriptions, Deleted Accounts & Manual Delete</h2>
+                    <p class="text-xs text-slate-500">Client-deleted accounts stay safely archived here as "Deleted" until you manually restore or permanently delete them</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3">Company & Tax/Business</th>
+                            <th class="px-4 py-3">Plan & Expiry</th>
+                            <th class="px-4 py-3">Account Status</th>
+                            <th class="px-4 py-3">Add Time / Set Expiry</th>
+                            <th class="px-4 py-3">Payment Warning Note</th>
+                            <th class="px-4 py-3 text-center">Lock / Restore / Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for t in tenants %}
+                        {% set is_del = (t.is_deleted == 1) %}
+                        <tr class="align-top {{ 'bg-rose-50/40' if is_del else 'hover:bg-slate-50/80' }}">
+                            <td class="px-4 py-3.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-900">{{ t.company_name }}</span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ 'bg-blue-100 text-blue-800' if t.tax_type == 'VAT' else 'bg-slate-200 text-slate-700' }}">
+                                        {{ t.tax_type or 'VAT' }}
+                                    </span>
+                                </div>
+                                {% if t.business_types %}
+                                <div class="text-[11px] font-semibold text-emerald-700 mt-0.5">{{ t.business_types }}</div>
+                                {% endif %}
+                                <div class="text-xs text-slate-500">{{ t.owner_name }} • {{ t.owner_email }}</div>
+                                <div class="text-xs text-blue-600 font-medium">{{ t.phone }} ({{ t.tx_count }} vouchers)</div>
+                            </td>
+
+                            <td class="px-4 py-3.5">
+                                <span class="text-xs font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{{ t.plan_name }}</span>
+                                <div class="text-xs font-bold text-slate-800 mt-1">Exp: {{ t.expiry_date }}</div>
+                                <div class="text-[11px] {{ 'text-rose-600 font-bold' if t.days_left < 0 else ('text-amber-600 font-semibold' if t.days_left <= 7 else 'text-emerald-600') }}">
+                                    {% if t.days_left < 0 %}
+                                        Expired {{ t.days_left | abs }} days ago
+                                    {% else %}
+                                        {{ t.days_left }} days left
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-3.5">
+                                {% if is_del %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-white">🗑️ Deleted</span>
+                                    {% if t.deleted_at %}
+                                    <div class="text-[10px] text-rose-600 font-semibold mt-1">On: {{ t.deleted_at }}</div>
+                                    {% endif %}
+                                {% elif t.is_locked or t.days_left < 0 %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">🔒 Locked</span>
+                                {% elif t.days_left <= 7 or t.custom_warning %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⚠️ Warning</span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">✅ Active</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="px-4 py-3.5">
+                                <div class="flex flex-wrap gap-1 mb-2">
+                                    <form action="/vendor/extend" method="post">
+                                        <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                        <input type="hidden" name="days" value="30">
+                                        <input type="hidden" name="plan_name" value="Monthly">
+                                        <button type="submit" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2 py-1 rounded">+1 Mo</button>
+                                    </form>
+                                    <form action="/vendor/extend" method="post">
+                                        <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                        <input type="hidden" name="days" value="90">
+                                        <input type="hidden" name="plan_name" value="Quarterly">
+                                        <button type="submit" class="text-[11px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2 py-1 rounded">+3 Mo</button>
+                                    </form>
+                                    <form action="/vendor/extend" method="post">
+                                        <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                        <input type="hidden" name="days" value="365">
+                                        <input type="hidden" name="plan_name" value="Annual">
+                                        <button type="submit" class="text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2 py-1 rounded">+1 Yr</button>
+                                    </form>
+                                </div>
+                                <form action="/vendor/set-date" method="post" class="flex items-center gap-1">
+                                    <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                    <input type="date" name="expiry_date" value="{{ t.expiry_date }}" class="border border-slate-300 rounded px-2 py-1 text-xs">
+                                    <button type="submit" class="text-[11px] bg-slate-700 hover:bg-slate-800 text-white px-2 py-1 rounded font-medium">Set</button>
+                                </form>
+                            </td>
+
+                            <td class="px-4 py-3.5">
+                                <form action="/vendor/warning" method="post" class="space-y-1">
+                                    <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                    <input type="text" name="custom_warning" value="{{ t.custom_warning or '' }}" placeholder="e.g., Pay renewal fee by Friday" class="w-40 border border-slate-300 rounded px-2 py-1 text-xs">
+                                    <button type="submit" class="block text-[11px] text-blue-600 hover:underline font-semibold">Save Warning</button>
+                                </form>
+                            </td>
+
+                            <td class="px-4 py-3.5 text-center space-y-1.5">
+                                {% if is_del %}
+                                    <form action="/vendor/restore" method="post">
+                                        <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm">
+                                            ♻️ Restore Account
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form action="/vendor/toggle-lock" method="post">
+                                        <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                        {% if t.is_locked %}
+                                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm">Unlock</button>
+                                        {% else %}
+                                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm">Lock Now</button>
+                                        {% endif %}
+                                    </form>
+                                {% endif %}
+
+                                <!-- Manual Permanent Delete (Vendor Control Only) -->
+                                <form action="/vendor/permanent-delete" method="post" onsubmit="return confirm('Permanently delete {{ t.company_name }} and ALL its vouchers, ledgers & users from the database? This cannot be undone.');">
+                                    <input type="hidden" name="tenant_id" value="{{ t.id }}">
+                                    <button type="submit" class="w-full bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-semibold px-3 py-1 rounded-lg shadow-sm">
+                                        🗑️ Permanent Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No client companies registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ==================== 3. APP VERSION, PC/MOBILE SYNC & SUPPORT TEAM ACCOUNTS ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-900 mb-3">📱💻 Mobile & PC App Sync Configuration</h3>
+                <form action="/vendor/app-sync" method="post" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Current Software Version</label>
+                        <input type="text" name="app_version" value="{{ vendor_settings.app_version }}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">PC Desktop Installer Download Link (Optional)</label>
+                        <input type="text" name="pc_app_url" value="{{ vendor_settings.pc_app_url or '' }}" placeholder="https://glnexusgroup.com/downloads/CaliStarERP.exe" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Mobile App Sync Guide Note</label>
+                        <textarea name="mobile_app_note" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2">{{ vendor_settings.mobile_app_note }}</textarea>
+                    </div>
+                    <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg">Save App Sync Settings</button>
+                </form>
+            </div>
+
+            {% if is_vendor_owner %}
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h3 class="font-bold text-sm text-slate-900">👥 Dedicated Support Team Logins</h3>
+                <p class="text-xs text-slate-500">Create separate login accounts for your support team so they can reply to tickets without accessing subscription lock or delete controls.</p>
+                <form action="/vendor/support-staff/add" method="post" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <input type="text" name="full_name" required placeholder="Staff Name" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <input type="email" name="email" required placeholder="staff@calistar.com" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <div class="flex gap-1">
+                        <input type="password" name="password" required minlength="6" placeholder="Password" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-lg shrink-0">+ Add</button>
+                    </div>
+                </form>
+                <div class="divide-y divide-slate-100 border rounded-lg">
+                    {% for st in support_staff %}
+                    <div class="px-3 py-2 flex justify-between items-center text-xs">
+                        <span><strong>{{ st.full_name }}</strong> ({{ st.email }})</span>
+                        <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">Support Team</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ==================== 4. CLIENT APP RATINGS & VENDOR SETTINGS ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-900 mb-3">⭐ Client App Ratings & Reviews</h3>
+                <div class="space-y-2.5 max-h-60 overflow-y-auto text-xs">
+                    {% for rt in ratings %}
+                    <div class="p-3 rounded-lg bg-slate-50 border">
+                        <div class="flex justify-between font-bold">
+                            <span>{{ rt.company_name }}</span>
+                            <span class="text-amber-500">{{ '★' * rt.stars }} ({{ rt.stars }}/5)</span>
+                        </div>
+                        <p class="text-slate-600 mt-1">{{ rt.comment or 'Rated without comment.' }}</p>
+                    </div>
+                    {% else %}
+                    <p class="text-slate-400">No ratings received yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if is_vendor_owner %}
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-900 mb-3">Vendor Billing & Trial Settings</h3>
+                <form action="/vendor/settings" method="post" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Vendor / Brand Name</label>
+                        <input type="text" name="vendor_name" value="{{ vendor_settings.vendor_name }}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Support Phone</label>
+                            <input type="text" name="vendor_phone" value="{{ vendor_settings.vendor_phone }}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Free Trial Days</label>
+                            <input type="number" name="default_trial_days" value="{{ vendor_settings.default_trial_days }}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Payment Info (Locked Screen)</label>
+                        <input type="text" name="payment_info" value="{{ vendor_settings.payment_info }}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg">Save Billing Settings</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-900 mb-3">Change Your Login & Password</h3>
+                <form action="/vendor/credentials" method="post" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Login Email</label>
+                        <input type="email" name="email" value="{{ vendor_user.email }}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">New Password</label>
+                        <input type="password" name="new_password" required minlength="6" placeholder="Enter new password" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg">Update Credentials</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            const icon = document.getElementById('themeIcon');
+            const lbl = document.getElementById('themeLabel');
+            if (icon) icon.innerText = isDark ? '☀️' : '🌙';
+            if (lbl) lbl.innerText = isDark ? 'Light' : 'Dark';
+        }
+        function toggleTheme() {
+            const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            localStorage.setItem('calistar_theme', next);
+            applyTheme(next);
+        }
+        applyTheme(localStorage.getItem('calistar_theme') || 'light');
+    </script>
+</body>
+</html>

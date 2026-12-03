@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cali Star ERP - Portal Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            {% if bg_image %}
+            background-image: linear-gradient(rgba(7, 25, 59, 0.50), rgba(15, 23, 42, 0.65)), url('{{ bg_image }}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            {% else %}
+            background: linear-gradient(135deg, #07193B 0%, #0E3175 100%);
+            {% endif %}
+        }
+
+        .btype-label input[type="checkbox"],
+        .tax-radio-label input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .btype-box, .tax-radio-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1.5px solid #CBD5E1;
+            background-color: #FFFFFF;
+            color: #0F172A !important;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .btype-box:hover, .tax-radio-box:hover {
+            border-color: #2563EB;
+            background-color: #EFF6FF;
+        }
+        .btype-label input[type="checkbox"]:checked + .btype-box {
+            background-color: #059669 !important;
+            border-color: #047857 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+        }
+        .tax-radio-label input[type="radio"]:checked + .tax-radio-box {
+            background-color: #1D4ED8 !important;
+            border-color: #1E40AF !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+        }
+        .btype-box .chk-icon { display: none; }
+        .btype-label input[type="checkbox"]:checked + .btype-box .chk-icon {
+            display: inline;
+            font-weight: 800;
+        }
+
+        body.dark-mode .auth-card {
+            background-color: rgba(15, 23, 42, 0.96) !important;
+            border-color: #334155 !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .text-title { color: #F8FAFC !important; }
+        body.dark-mode .text-muted { color: #94A3B8 !important; }
+        body.dark-mode .text-lbl { color: #E2E8F0 !important; }
+        body.dark-mode .auth-input {
+            background-color: #1E293B !important;
+            border-color: #475569 !important;
+            color: #F8FAFC !important;
+        }
+        body.dark-mode .auth-input::placeholder { color: #64748B !important; }
+        body.dark-mode .btype-panel {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .btype-box, body.dark-mode .tax-radio-box {
+            background-color: #0F172A;
+            border-color: #475569;
+            color: #E2E8F0 !important;
+        }
+        body.dark-mode .btype-label input[type="checkbox"]:checked + .btype-box {
+            background-color: #10B981 !important;
+            border-color: #059669 !important;
+            color: #FFFFFF !important;
+        }
+        body.dark-mode .tax-radio-label input[type="radio"]:checked + .tax-radio-box {
+            background-color: #2563EB !important;
+            border-color: #1D4ED8 !important;
+            color: #FFFFFF !important;
+        }
+        body.dark-mode .divider-border { border-color: #334155 !important; }
+        body.dark-mode .lock-box {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+            color: #E2E8F0 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="auth-card w-full {{ 'max-w-xl' if mode == 'signup' else 'max-w-md' }} bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/40 overflow-hidden my-4">
+        <div class="bg-gradient-to-r from-[#07193B] to-[#0E3175] px-6 py-4 text-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow">
+                    <i data-lucide="layers" class="w-4 h-4 text-white"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-lg leading-none" data-auth-i18n="brand">Cali Star <span class="text-emerald-400">ERP</span></div>
+                    <div class="text-[11px] text-slate-300 mt-0.5" data-auth-i18n="brand_sub">Cloud Accounting & POS Billing</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleAuthLang()" class="bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white transition">
+                    <span id="authLangText">नेपाली</span>
+                </button>
+                <button type="button" onclick="toggleTheme()" id="themeBtn" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white transition">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Dark</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-7">
+            {% if error %}
+            <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            {% if msg %}
+            <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+                <span>{{ msg }}</span>
+            </div>
+            {% endif %}
+
+            {% if demo_otp %}
+            <div class="mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2.5 rounded-lg text-xs">
+                <strong>Password Reset Code (OTP):</strong> <span class="font-mono text-sm font-bold text-blue-700">{{ demo_otp }}</span>
+            </div>
+            {% endif %}
+
+            {% if mode == 'login' %}
+            <h2 class="text-title text-xl font-bold text-slate-900 mb-1" data-auth-i18n="welcome">Welcome Back</h2>
+            <p class="text-muted text-xs text-slate-500 mb-5" data-auth-i18n="signin_sub">Sign in to your company accounting portal</p>
+
+            <form action="/login" method="post" class="space-y-4">
+                <div>
+                    <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="email">Email Address</label>
+                    <input type="email" name="email" required placeholder="you@company.com" class="auth-input w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-lbl block text-xs font-semibold text-slate-700" data-auth-i18n="password">Password</label>
+                        <a href="/forgot-password" class="text-xs font-semibold text-blue-500 hover:underline" data-auth-i18n="forgot">Forgot Password?</a>
+                    </div>
+                    <input type="password" name="password" required placeholder="••••••••" class="auth-input w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow-md transition" data-auth-i18n="signin_btn">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="divider-border mt-6 pt-4 border-t border-slate-200 text-center text-xs text-muted text-slate-600">
+                <span data-auth-i18n="new_client">New client?</span> <a href="/signup" class="font-bold text-blue-500 hover:underline" data-auth-i18n="create_acc">Create Company Account</a>
+            </div>
+
+            {% elif mode == 'signup' %}
+            <h2 class="text-title text-xl font-bold text-slate-900 mb-1" data-auth-i18n="reg_title">Register Your Business</h2>
+            <p class="text-muted text-xs text-slate-500 mb-4" data-auth-i18n="reg_sub">Select your tax registration (PAN or VAT), business purpose & billing profile</p>
+
+            <form action="/signup" method="post" onsubmit="return validateSignupForm()" class="space-y-3.5">
+                <div class="btype-panel bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                    <label class="text-lbl block text-xs font-bold text-emerald-950 mb-2" data-auth-i18n="tax_reg">Company Tax Registration Type *</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="tax-radio-label relative">
+                            <input type="radio" name="tax_type" value="PAN" onchange="updateTaxHint('PAN')">
+                            <span class="tax-radio-box">
+                                <span data-auth-i18n="pan_opt">📄 PAN Registered (No VAT)</span>
+                            </span>
+                        </label>
+                        <label class="tax-radio-label relative">
+                            <input type="radio" name="tax_type" value="VAT" checked onchange="updateTaxHint('VAT')">
+                            <span class="tax-radio-box">
+                                <span data-auth-i18n="vat_opt">🧾 VAT Registered (13% VAT)</span>
+                            </span>
+                        </label>
+                    </div>
+                    <p id="taxTypeHint" class="text-[11px] text-slate-600 mt-1.5">VAT Selected: 13% VAT & TDS will be enabled by default (can be toggled anytime in Configurations → Other Options).</p>
+                </div>
+
+                <div class="btype-panel bg-blue-50/70 border border-blue-200 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-lbl block text-xs font-bold text-blue-950" data-auth-i18n="btype_lbl">Business Purpose / Type * <span class="font-normal text-muted text-slate-500">(Min 1, Max All)</span></label>
+                        <button type="button" onclick="selectAllBusinessTypes()" class="text-[11px] font-semibold text-blue-600 hover:underline" data-auth-i18n="sel_all">Select All</button>
+                    </div>
+                    {% set btypes = allowed_business_types or ['Retailer', 'Wholesaler', 'Distributor', 'Manufacturer', 'Services', 'Cafe & Restaurant'] %}
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {% for bt in btypes %}
+                        <label class="btype-label relative">
+                            <input type="checkbox" name="business_types" value="{{ bt }}" class="btype-chk">
+                            <span class="btype-box">
+                                <span class="chk-icon">✓</span>
+                                <span>{{ bt }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p id="btypeErr" class="hidden text-[11px] text-rose-500 font-semibold mt-1.5">⚠️ Please select at least 1 business type.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="comp_name">Company / Business Name *</label>
+                        <input type="text" name="company_name" required placeholder="e.g., Global Link Nexus Pvt. Ltd." class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="owner_name">Owner / Contact Person *</label>
+                        <input type="text" name="full_name" required placeholder="Full Name" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="phone">Phone Number *</label>
+                        <input type="text" name="phone" required placeholder="98XXXXXXXX" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="pan_no">PAN / VAT No.</label>
+                        <input type="text" name="pan" placeholder="600XXXXXX" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="address">Business Address *</label>
+                        <input type="text" name="address" required placeholder="Lalitpur, Nepal" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="bill_det">Billing Details (Invoice Header / Bank / Terms)</label>
+                    <input type="text" name="billing_details" placeholder="e.g., Bank A/C or Invoice Footer Note" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="email_id">Email Address (Login ID) *</label>
+                        <input type="email" name="email" required placeholder="admin@business.com" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1" data-auth-i18n="create_pw">Create Password *</label>
+                        <input type="password" name="password" required minlength="6" placeholder="Min 6 characters" class="auth-input w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow-md transition" data-auth-i18n="signup_btn">
+                    Create Business Account & Start Trial
+                </button>
+            </form>
+
+            <div class="divider-border mt-4 pt-3 border-t border-slate-200 text-center text-xs text-muted text-slate-600">
+                <span data-auth-i18n="already_reg">Already registered?</span> <a href="/login" class="font-bold text-blue-500 hover:underline" data-auth-i18n="signin_here">Sign In Here</a>
+            </div>
+
+            {% elif mode == 'forgot' %}
+            <h2 class="text-title text-xl font-bold text-slate-900 mb-1">Reset Password</h2>
+            <p class="text-muted text-xs text-slate-500 mb-5">Enter your registered email to get a verification code</p>
+
+            <form action="/forgot-password" method="post" class="space-y-4">
+                <div>
+                    <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1">Registered Email Address</label>
+                    <input type="email" name="email" required placeholder="you@company.com" class="auth-input w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+                    Send Reset Code
+                </button>
+            </form>
+
+            <div class="mt-5 text-center text-xs">
+                <a href="/login" class="text-muted text-slate-600 hover:text-blue-500 font-semibold">← Back to Login</a>
+            </div>
+
+            {% elif mode == 'reset' %}
+            <h2 class="text-title text-xl font-bold text-slate-900 mb-1">Set New Password</h2>
+            <p class="text-muted text-xs text-slate-500 mb-4">Enter the 6-digit code and your new password</p>
+
+            <form action="/reset-password" method="post" class="space-y-3.5">
+                <input type="hidden" name="email" value="{{ reset_email }}">
+                <div>
+                    <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1">6-Digit Reset Code</label>
+                    <input type="text" name="otp" required placeholder="123456" class="auth-input w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm font-mono tracking-widest">
+                </div>
+                <div>
+                    <label class="text-lbl block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                    <input type="password" name="new_password" required minlength="6" placeholder="New password" class="auth-input w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+                    Update Password & Login
+                </button>
+            </form>
+
+            {% elif mode == 'locked' %}
+            <div class="text-center py-2">
+                <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="{{ 'trash-2' if lock_info.is_deleted else 'lock' }}" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-title text-xl font-bold text-slate-900">
+                    {{ 'Account Status: Deleted' if lock_info.is_deleted else 'Account Locked / Expired' }}
+                </h2>
+                <p class="text-xs font-semibold text-rose-500 mt-1">{{ lock_info.company_name }}</p>
+                <p class="text-muted text-xs text-slate-600 mt-3 leading-relaxed">
+                    {{ lock_info.reason }}
+                </p>
+
+                <div class="lock-box mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-xs space-y-1.5">
+                    <div class="font-bold">{{ 'Support & Account Recovery Contact:' if lock_info.is_deleted else 'Renewal & Support Contact:' }}</div>
+                    <div><strong>Vendor:</strong> {{ lock_info.vendor_name }}</div>
+                    <div><strong>Phone / WhatsApp:</strong> {{ lock_info.vendor_phone }}</div>
+                    {% if not lock_info.is_deleted %}
+                    <div><strong>Payment Details:</strong> {{ lock_info.payment_info }}</div>
+                    <div><strong>Expiry Date:</strong> <span class="text-rose-500 font-semibold">{{ lock_info.expiry_date }}</span></div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-5 flex gap-2">
+                    <a href="/logout" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg text-xs">
+                        Back to Login
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const AUTH_I18N = {
+            ne: {
+                brand_sub: "क्लाउड लेखा तथा बिलिङ प्रणाली",
+                welcome: "स्वागत छ",
+                signin_sub: "आफ्नो कम्पनीको लेखा पोर्टलमा लगइन गर्नुहोस्",
+                email: "इमेल ठेगाना",
+                password: "पासवर्ड",
+                forgot: "पासवर्ड बिर्सनुभयो?",
+                signin_btn: "ड्यासबोर्डमा लगइन गर्नुहोस्",
+                new_client: "नयाँ ग्राहक हुनुहुन्छ?",
+                create_acc: "कम्पनी खाता खोल्नुहोस्",
+                reg_title: "आफ्नो व्यवसाय दर्ता गर्नुहोस्",
+                reg_sub: "कर दर्ता (PAN वा VAT), व्यवसायको किसिम र बिलिङ विवरण छान्नुहोस्",
+                tax_reg: "कम्पनीको कर दर्ता किसिम *",
+                pan_opt: "📄 PAN दर्ता (VAT बिना)",
+                vat_opt: "🧾 VAT दर्ता (१३% VAT सहित)",
+                btype_lbl: "व्यवसायको किसिम * (कम्तिमा १ छान्नुहोस्)",
+                sel_all: "सबै छान्नुहोस्",
+                comp_name: "कम्पनी / व्यवसायको नाम *",
+                owner_name: "सञ्चालक / सम्पर्क व्यक्ति *",
+                phone: "फोन नम्बर *",
+                pan_no: "PAN / VAT नं.",
+                address: "ठेगाना *",
+                bill_det: "बिलिङ विवरण (बैंक खाता / इनभ्वाइस नोट)",
+                email_id: "इमेल ठेगाना (लगइन ID) *",
+                create_pw: "नयाँ पासवर्ड *",
+                signup_btn: "खाता खोल्नुहोस् र ट्रायल सुरु गर्नुहोस्",
+                already_reg: "पहिले नै दर्ता हुनुहुन्छ?",
+                signin_here: "यहाँ लगइन गर्नुहोस्"
+            }
+        };
+
+        function applyAuthLang(lang) {
+            const isNe = lang === 'ne';
+            document.querySelectorAll('[data-auth-i18n]').forEach(el => {
+                const k = el.getAttribute('data-auth-i18n');
+                if (!el.dataset.enText) el.dataset.enText = el.innerText;
+                el.innerText = (isNe && AUTH_I18N.ne[k]) ? AUTH_I18N.ne[k] : el.dataset.enText;
+            });
+            const btnTxt = document.getElementById('authLangText');
+            if (btnTxt) btnTxt.innerText = isNe ? 'EN' : 'नेपाली';
+        }
+        function toggleAuthLang() {
+            const next = (localStorage.getItem('calistar_lang') || 'en') === 'en' ? 'ne' : 'en';
+            localStorage.setItem('calistar_lang', next);
+            applyAuthLang(next);
+        }
+        applyAuthLang(localStorage.getItem('calistar_lang') || 'en');
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (icon) icon.innerText = isDark ? '☀️' : '🌙';
+            if (text) text.innerText = isDark ? 'Light' : 'Dark';
+        }
+        function toggleTheme() {
+            const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            localStorage.setItem('calistar_theme', next);
+            applyTheme(next);
+        }
+        applyTheme(localStorage.getItem('calistar_theme') || 'light');
+
+        function updateTaxHint(val) {
+            const hint = document.getElementById('taxTypeHint');
+            if (!hint) return;
+            if (val === 'PAN') {
+                hint.innerText = 'PAN Selected: VAT & TDS will be hidden by default (you can enable/disable any option anytime from Configurations → Other Options).';
+            } else {
+                hint.innerText = 'VAT Selected: 13% VAT & TDS will be enabled by default (can be toggled anytime in Configurations → Other Options).';
+            }
+        }
+
+        function selectAllBusinessTypes() {
+            const boxes = document.querySelectorAll('.btype-chk');
+            const allChecked = Array.from(boxes).every(b => b.checked);
+            boxes.forEach(b => b.checked = !allChecked);
+        }
+
+        function validateSignupForm() {
+            const checked = document.querySelectorAll('.btype-chk:checked').length;
+            const errEl = document.getElementById('btypeErr');
+            if (checked < 1) {
+                if (errEl) errEl.classList.remove('hidden');
+                return false;
+            }
+            if (errEl) errEl.classList.add('hidden');
+            return true;
+        }
+    </script>
+</body>
+</html>
